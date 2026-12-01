@@ -24,7 +24,7 @@ Artisan::command('dokumen:pengingat', function () {
             Notification::send($penerima, new Pemberitahuan(
                 "Dokumen \"{$dok->judul}\" berakhir pada {$dok->tanggal_berakhir->translatedFormat('j F Y')}. Segera proses perpanjangan bila diperlukan.",
                 "/arsip/{$dok->id}",
-                email: true,
+                subjek: 'Pengingat masa berlaku dokumen',
             ));
             $dok->updateQuietly(['diingatkan_pada' => now()]);
         } catch (Throwable $e) {

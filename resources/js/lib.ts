@@ -71,6 +71,7 @@ export const AKSI: Record<string, string> = {
     unduh_cadangan: 'Unduh cadangan',
     cadangan: 'Cadangan',
     pulihkan: 'Pemulihan',
+    tentang: 'Ubah halaman Tentang',
 };
 
 /** Identitas dan kontak di footer dan halaman Profil. Alamat dan kontak resmi masih menunggu konfirmasi (BRD 10). */

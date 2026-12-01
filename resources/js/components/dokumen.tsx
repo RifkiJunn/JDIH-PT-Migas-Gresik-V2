@@ -20,12 +20,16 @@ export function IkonKategori({ nama, className }: { nama: string; className?: st
 
 /** Pratinjau PDF memakai penampil bawaan peramban; tidak perlu mengunduh. */
 export function Pratinjau({ id, judul, className }: { id: number; judul: string; className?: string }) {
+    const [memuat, setMemuat] = useState(true);
     return (
         <iframe
             src={`/dokumen/${id}/berkas#view=FitH`}
             title={`Pratinjau ${judul}`}
             loading="lazy"
-            className={cx('w-full rounded-xl border border-line bg-surface', className)}
+            // Kerangka berdenyut sampai PDF (bisa 200 MB) mulai tampil.
+            onLoad={() => setMemuat(false)}
+            aria-busy={memuat}
+            className={cx('w-full rounded-xl border border-line', memuat ? 'bg-surface-2 motion-safe:animate-pulse' : 'bg-surface', className)}
         />
     );
 }

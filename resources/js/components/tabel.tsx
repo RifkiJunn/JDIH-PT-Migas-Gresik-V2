@@ -22,7 +22,7 @@ export function TabelDokumen({ data, kolom, href = (d) => `/arsip/${d.id}`, aksi
                 <thead className="border-b border-line bg-surface">
                     <tr>
                         <th className={th}>Dokumen</th>
-                        {ada('divisi') && <th className={cx(th, 'hidden lg:table-cell')}>Divisi</th>}
+                        {ada('divisi') && <th className={cx(th, 'hidden lg:table-cell')}>Departemen</th>}
                         {ada('pengaju') && <th className={cx(th, 'hidden lg:table-cell')}>Pengaju</th>}
                         {ada('status') && <th className={cx(th, 'hidden sm:table-cell')}>Status</th>}
                         {ada('masa') && <th className={cx(th, 'hidden sm:table-cell')}>Masa berlaku</th>}

@@ -10,10 +10,10 @@ type Baris = { id: number; nama: string; documents_count: number; users_count?: 
 export default function Master({ kategori, divisi }: { kategori: Baris[]; divisi: Baris[] }) {
     return (
         <>
-            <Kepala judul="Kategori & Divisi" keterangan="Kategori tampil di portal publik dan form pengajuan. Divisi menentukan siapa melihat dokumen internal." />
+            <Kepala judul="Kategori & Departemen" keterangan="Kategori tampil di portal publik dan form pengajuan. Departemen menentukan siapa melihat dokumen internal." />
             <div className="grid gap-6 lg:grid-cols-2">
                 <Daftar jenis="kategori" judul="Kategori dokumen" baris={kategori} />
-                <Daftar jenis="divisi" judul="Divisi" baris={divisi} />
+                <Daftar jenis="divisi" judul="Departemen" baris={divisi} />
             </div>
         </>
     );

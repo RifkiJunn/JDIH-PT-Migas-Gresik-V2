@@ -25,7 +25,7 @@ class DocumentWorkflow
 
             $manajer = $this->manajer($dok);
             if ($manajer->isEmpty()) {
-                throw new TransisiTidakSah('Divisi Anda belum memiliki Manajer. Hubungi Admin.');
+                throw new TransisiTidakSah('Departemen Anda belum memiliki Manajer. Hubungi Admin.');
             }
 
             $dok->update(['status' => Status::MenungguManajer]);

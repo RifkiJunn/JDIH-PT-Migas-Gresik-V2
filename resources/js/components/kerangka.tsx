@@ -7,8 +7,8 @@ import { cx, useShared } from '@/lib';
 export function Logo({ sub = 'PT Gresik Migas', putih = false, href = '/' }: { sub?: string; putih?: boolean; href?: string }) {
     return (
         <Link href={href} className="flex items-center gap-3 rounded-lg" aria-label="JDIH PT Gresik Migas, ke beranda">
-            <img src="/images/logo.png" alt="" width={27} height={40} className={cx('h-10 w-auto', putih ? 'hidden' : 'dark:hidden')} />
-            <img src="/images/logo-putih.png" alt="" width={27} height={40} className={cx('h-10 w-auto', putih ? '' : 'hidden dark:block')} />
+            <img src="/images/logo.webp" alt="" width={27} height={40} className={cx('h-10 w-auto', putih ? 'hidden' : 'dark:hidden')} />
+            <img src="/images/logo-putih.webp" alt="" width={27} height={40} className={cx('h-10 w-auto', putih ? '' : 'hidden dark:block')} />
             <span className="leading-tight">
                 <span className={cx('block text-lg font-bold tracking-tight', putih ? 'text-white' : 'text-primary')}>JDIH PTGM</span>
                 <span className={cx('block text-xs', putih ? 'text-white/75' : 'text-muted')}>{sub}</span>

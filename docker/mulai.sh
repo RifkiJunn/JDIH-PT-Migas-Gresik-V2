@@ -7,7 +7,7 @@ KUNCI=storage/app/private/.app_key
 export APP_KEY="$(cat "$KUNCI")"
 
 # .env container = .env.example, dengan nilai dari compose (environment/env_file) menimpa.
-# Perlu ditulis ke berkas karena artisan serve membaca ulang .env di tiap worker.
+# Ditulis ke berkas supaya semua proses PHP membaca nilai yang sama.
 php -r '
 foreach (file(".env.example") as $baris) {
     if (preg_match("/^([A-Z0-9_]+)=/", $baris, $m) && ($v = getenv($m[1])) !== false) {
@@ -19,11 +19,14 @@ file_put_contents(".env", implode("", $isi));
 '
 
 # Hanya container web yang menyiapkan database; scheduler langsung jalan.
-if [ "$3" = "serve" ]; then
+if [ "$1" = "apache2-foreground" ]; then
     php artisan migrate --force
     if [ ! -f storage/app/private/.terisi ]; then
         php artisan db:seed --force && touch storage/app/private/.terisi
     fi
 fi
 
+# Semua proses PHP berjalan sebagai www-data, jadi berkas di volume bisa dibaca dan ditulis bersama.
+chown -R www-data:www-data storage bootstrap/cache
+[ "$1" = "apache2-foreground" ] || exec setpriv --reuid=www-data --regid=www-data --init-groups "$@"
 exec "$@"

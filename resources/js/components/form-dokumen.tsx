@@ -16,7 +16,7 @@ export type Metadata = {
 
 export const metadataKosong: Metadata = { judul: '', category_id: '', nomor: '', tanggal_surat: '', tanggal_berlaku: '', tanggal_berakhir: '', abstrak: '' };
 
-const BATAS = 50 * 1024 * 1024;
+const BATAS = 200 * 1024 * 1024;
 
 /** Area unggah PDF: seret-lepas atau klik. Berkas yang dipilih langsung bisa dipratinjau dari perangkat sendiri. */
 export function PilihBerkas({ berkas, onPilih, galat, label = 'Berkas PDF', petunjuk, pratinjau = true }: {
@@ -42,7 +42,7 @@ export function PilihBerkas({ berkas, onPilih, galat, label = 'Berkas PDF', petu
     const terima = (f: File | undefined) => {
         if (!f) return;
         if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) return setSalah('Hanya berkas PDF yang bisa diunggah.');
-        if (f.size > BATAS) return setSalah(`Ukuran ${ukuran(f.size)} melebihi batas 50 MB.`);
+        if (f.size > BATAS) return setSalah(`Ukuran ${ukuran(f.size)} melebihi batas 200 MB.`);
         setSalah(null);
         onPilih(f);
     };
@@ -76,7 +76,7 @@ export function PilihBerkas({ berkas, onPilih, galat, label = 'Berkas PDF', petu
                     ) : (
                         <>
                             <p className="font-medium">Seret PDF ke sini, atau <button type="button" onClick={() => input.current?.click()} className="cursor-pointer text-link hover:underline">pilih dari perangkat</button></p>
-                            <p className="text-sm text-muted">{petunjuk ?? 'PDF, maksimal 50 MB'}</p>
+                            <p className="text-sm text-muted">{petunjuk ?? 'PDF, maksimal 200 MB'}</p>
                         </>
                     )}
                     <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label={label} onChange={(e) => terima(e.target.files?.[0])} />
@@ -183,8 +183,8 @@ export function IsianMetadata({ form, kategori, final = false, dariAi = [] }: { 
 
 export function PilihSifat({ nilai, onPilih, galat, judul = 'Sifat dokumen', sempit = false }: { nilai: Sifat | ''; onPilih: (s: Sifat) => void; galat?: string; judul?: string; sempit?: boolean }) {
     const opsi = [
-        ['internal', Lock, 'Internal', 'Hanya bisa dibuka divisi pemilik.'],
-        ['eksternal', Globe, 'Eksternal', 'Tampil di portal JDIH untuk publik.'],
+        ['internal', Lock, 'Internal', 'Hanya bisa dibuka departemen pemilik.'],
+        ['eksternal', Globe, 'Eksternal', 'Internal + publik: tampil di portal JDIH dan tetap ada di arsip internal.'],
     ] as const;
     return (
         <fieldset>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Document;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -14,7 +15,7 @@ class PublikController extends Controller
 {
     public function beranda(): Response
     {
-        $publik = fn () => Document::visibleTo(null)->with('category', 'division', 'pengaju');
+        $publik = fn () => Document::visibleTo(null)->untukDaftar();
 
         return Inertia::render('publik/beranda', [
             'kategori' => $this->kategori(),
@@ -34,7 +35,7 @@ class PublikController extends Controller
         $filter = $request->only('q', 'kategori', 'tahun', 'masa', 'urut');
 
         $dokumen = Document::visibleTo(null)->saring($filter)
-            ->with('category', 'division', 'pengaju')
+            ->untukDaftar()
             ->when(($filter['urut'] ?? null) === 'populer', fn ($q) => $q->orderByDesc('dilihat'), fn ($q) => $q->latest('tanggal_surat'))
             ->orderByDesc('id')
             ->paginate(10)->withQueryString()
@@ -68,13 +69,13 @@ class PublikController extends Controller
         return Inertia::render('publik/detail', [
             'dokumen' => $document->ringkas() + ['abstrak' => $document->abstrak, 'dilihat' => $document->dilihat],
             'terkait' => Document::visibleTo(null)->where('category_id', $document->category_id)->whereKeyNot($document->id)
-                ->with('category', 'division', 'pengaju')->latest('tanggal_surat')->limit(4)->get()->map->ringkas(),
+                ->untukDaftar()->latest('tanggal_surat')->limit(4)->get()->map->ringkas(),
         ]);
     }
 
     public function profil(): Response
     {
-        return Inertia::render('publik/profil', ['kategori' => $this->kategori()]);
+        return Inertia::render('publik/profil', ['kategori' => $this->kategori(), 'isi' => Pengaturan::tentang()]);
     }
 
     /** Kategori beserta jumlah dokumen publiknya (FR-05). */
@@ -88,7 +89,7 @@ class PublikController extends Controller
 
     private function daftarTahun()
     {
-        return Document::visibleTo(null)->whereNotNull('tanggal_surat')->pluck('tanggal_surat')
+        return Document::visibleTo(null)->whereNotNull('tanggal_surat')->distinct()->pluck('tanggal_surat')
             ->map(fn ($t) => $t->year)->unique()->sortDesc()->values();
     }
 }

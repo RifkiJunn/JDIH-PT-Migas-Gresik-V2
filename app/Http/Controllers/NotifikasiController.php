@@ -16,7 +16,7 @@ class NotifikasiController extends Controller
 
     public function bacaSemua(Request $request)
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
         return back();
     }

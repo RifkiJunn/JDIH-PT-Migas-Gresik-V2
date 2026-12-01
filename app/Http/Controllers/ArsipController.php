@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Division;
 use App\Models\Document;
 use App\Models\DocumentLog;
+use App\Services\Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -26,12 +27,30 @@ class ArsipController extends Controller
         return $this->daftar($request, 'akan-berakhir', [...$request->only('q', 'kategori', 'divisi'), 'masa' => $request->query('masa', 'akan_berakhir')]);
     }
 
+    /** Semua dokumen yang boleh dilihat akun ini (mengikuti filter di layar) sebagai .xlsx. */
+    public function ekspor(Request $request)
+    {
+        $baris = Document::arsipUntuk($request->user())
+            ->saring($request->only('q', 'kategori', 'tahun', 'divisi', 'sifat', 'masa'))
+            ->untukDaftar()->latest('selesai_pada')->get()
+            ->map(fn (Document $d, int $i) => [
+                $i + 1, $d->judul, $d->nomor, $d->category->nama, $d->division->nama, ucfirst($d->sifat->value),
+                $d->tanggal_surat?->toDateString(), $d->tanggal_berlaku?->toDateString(), $d->tanggal_berakhir?->toDateString(),
+                $d->sumber === 'eksisting' ? 'Dokumen eksisting' : 'Pengajuan', $d->pengaju->name, $d->selesai_pada?->toDateString(),
+            ]);
+
+        return response()->download(Excel::buat([
+            ['No', 'Judul', 'Nomor', 'Kategori', 'Departemen', 'Sifat', 'Tanggal surat', 'Mulai berlaku', 'Berakhir', 'Sumber', 'Diinput oleh', 'Selesai'],
+            ...$baris,
+        ]), 'dokumen-jdih-'.now()->format('Ymd').'.xlsx')->deleteFileAfterSend();
+    }
+
     private function daftar(Request $request, string $halaman, array $filter)
     {
         $user = $request->user();
 
         $dokumen = Document::arsipUntuk($user)->saring($filter)
-            ->with('category', 'division', 'pengaju')
+            ->untukDaftar()
             ->when($halaman === 'akan-berakhir', fn ($q) => $q->orderByRaw('tanggal_berakhir IS NULL')->orderBy('tanggal_berakhir'), fn ($q) => $q->latest('selesai_pada'))
             ->paginate(15)->withQueryString()
             ->through(fn (Document $d) => $d->ringkas());

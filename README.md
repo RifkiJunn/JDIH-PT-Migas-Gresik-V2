@@ -19,7 +19,7 @@ Cukup Docker Desktop, tanpa PHP, Node, atau PostgreSQL:
 docker compose up --build
 ```
 
-Buka http://localhost:8000. Database, akun demo, OCR, dan scheduler sudah disiapkan otomatis. Untuk baca otomatis, isi `OPENROUTER_API_KEY` dan/atau `GEMINI_API_KEY` di `.env` (salin dari `.env.example`), lalu jalankan ulang. Hapus semua data: `docker compose down -v`.
+Buka http://localhost:8000 (bila port terpakai, isi `APP_PORT=8080` di `.env`). Database, akun demo, OCR, dan scheduler sudah disiapkan otomatis. Untuk baca otomatis, isi `OPENROUTER_API_KEY` dan/atau `GEMINI_API_KEY` di `.env` (salin dari `.env.example`), lalu jalankan ulang. Hapus semua data: `docker compose down -v`.
 
 ## Menjalankan tanpa Docker
 

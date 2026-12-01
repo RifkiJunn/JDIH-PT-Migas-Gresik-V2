@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
-    Activity, Archive, Bell, CalendarClock, ChevronRight, DatabaseBackup, FilePen, FileStack, Globe, Inbox, KeyRound, LayoutDashboard,
+    Activity, Archive, Bell, Info, CalendarClock, ChevronRight, DatabaseBackup, FilePen, FileStack, Globe, Inbox, KeyRound, LayoutDashboard,
     LogOut, type LucideIcon, Menu, Tags, UserRound, Users, X,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -49,7 +49,8 @@ export default function InternalLayout({ children }: { children: ReactNode }) {
     ];
     const menuAdmin: ItemMenu[] = [
         { label: 'Kelola Akun', href: '/admin/akun', ikon: Users, peran: ['admin'] },
-        { label: 'Kategori & Divisi', href: '/admin/master', ikon: Tags, peran: ['admin'] },
+        { label: 'Kategori & Departemen', href: '/admin/master', ikon: Tags, peran: ['admin'] },
+        { label: 'Halaman Tentang', href: '/admin/tentang', ikon: Info, peran: ['admin'] },
         { label: 'Backup & Restore', href: '/admin/cadangan', ikon: DatabaseBackup, peran: ['admin'] },
         { label: 'Log Aktivitas', href: '/admin/log', ikon: Activity, peran: ['admin'] },
     ];
@@ -198,7 +199,10 @@ function Notifikasi() {
                     <div className="flex items-center justify-between px-3 py-2">
                         <p className="text-sm font-semibold">Notifikasi</p>
                         {notifikasi.belum > 0 && (
-                            <button type="button" onClick={() => router.post('/notifikasi/baca-semua', {}, { preserveScroll: true })} className="cursor-pointer text-xs font-medium text-link hover:underline">
+                            <button type="button" onClick={() => router
+                                    // Langsung tampak dibaca; Inertia mengembalikannya bila server gagal.
+                                    .optimistic<{ notifikasi: typeof notifikasi }>((p) => ({ notifikasi: { belum: 0, daftar: p.notifikasi.daftar.map((n) => ({ ...n, dibaca: true })) } }))
+                                    .post('/notifikasi/baca-semua', {}, { preserveScroll: true })} className="cursor-pointer text-xs font-medium text-link hover:underline">
                                 Tandai semua dibaca
                             </button>
                         )}

@@ -1,11 +1,11 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import {
-    Activity, ArrowRight, CalendarCheck, CalendarClock, CircleCheck, CircleX, DatabaseBackup, FilePlus2, FileText, Files, Globe, Hourglass, Inbox, Lock, PenLine, Users,
+    Activity, ArrowRight, CalendarCheck, CalendarClock, CircleCheck, CircleX, DatabaseBackup, FilePlus2, FileText, Files, Globe, Hourglass, Inbox, Lock, PenLine, Search, Users,
 } from 'lucide-react';
 import { Kepala } from '@/layouts/internal';
-import { Kosong, LencanaMasa, Panel, Tombol } from '@/components/ui';
+import { Input, Kolom, Kosong, LencanaMasa, Panel, Pilih, Tombol } from '@/components/ui';
 import { AKSI, cx, sisaHari, tanggal, useShared, waktuLalu } from '@/lib';
-import type { Dokumen } from '@/types';
+import type { Dokumen, Opsi } from '@/types';
 
 type Kartu = { label: string; nilai: number | string | null; ket: string; url: string; ikon: string; perhatian: boolean; jenis: 'angka' | 'tanggal' };
 type Aktivitas = { id: number; judul: string; oleh: string; aksi: string; waktu: string; url: string | null };
@@ -15,7 +15,7 @@ const IKON = {
     'circle-x': CircleX, globe: Globe, lock: Lock, users: Users, files: Files, 'database-backup': DatabaseBackup, activity: Activity,
 } as const;
 
-export default function Dashboard({ kartu, aktivitas, berakhir }: { kartu: Kartu[]; aktivitas: Aktivitas[]; berakhir: Dokumen[] }) {
+export default function Dashboard({ kartu, aktivitas, berakhir, kategori }: { kartu: Kartu[]; aktivitas: Aktivitas[]; berakhir: Dokumen[]; kategori: Opsi[] }) {
     const { auth } = useShared();
     const user = auth!.user;
     const sapa = new Date().getHours() < 11 ? 'Selamat pagi' : new Date().getHours() < 15 ? 'Selamat siang' : new Date().getHours() < 19 ? 'Selamat sore' : 'Selamat malam';
@@ -59,7 +59,10 @@ export default function Dashboard({ kartu, aktivitas, berakhir }: { kartu: Kartu
                 })}
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
+            {/* minmax(0,1fr): judul panjang yang dipotong tidak boleh melebarkan kolom (dulu halaman jadi tergeser ke samping). */}
+            <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+                <CariDokumen kategori={kategori} admin={user.peran === 'admin'} />
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
                 <Panel judul="Aktivitas terbaru" aksi={user.peran === 'admin' && <Link href="/admin/log" className="text-sm font-medium text-link hover:underline">Semua log</Link>}>
                     {aktivitas.length ? (
                         <ul className="divide-y divide-line">
@@ -114,7 +117,76 @@ export default function Dashboard({ kartu, aktivitas, berakhir }: { kartu: Kartu
                         </div>
                     )}
                 </Panel>
+                </div>
             </div>
         </>
+    );
+}
+
+/** Pencarian cepat dari dashboard: hasilnya dibuka di Arsip (Admin: daftar semua dokumen di Akan Berakhir). */
+function CariDokumen({ kategori, admin }: { kategori: Opsi[]; admin: boolean }) {
+    const url = admin ? '/akan-berakhir' : '/arsip';
+    const buka = (data: Record<string, string>) =>
+        router.get(url, Object.fromEntries(Object.entries({ ...data, ...(admin && { masa: data.masa || 'semua' }) }).filter(([, v]) => v)));
+
+    return (
+        <Panel judul="Cari dokumen">
+            <form
+                role="search"
+                className="grid gap-4 p-5 sm:grid-cols-2"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    buka(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>);
+                }}
+            >
+                <Kolom label="Kata kunci" className="sm:col-span-2">
+                    {(id) => <Input id={id} name="q" type="search" placeholder="Judul, nomor, atau isi abstrak" />}
+                </Kolom>
+                <Kolom label="Kategori">
+                    {(id) => (
+                        <Pilih id={id} name="kategori" defaultValue="">
+                            <option value="">Semua kategori</option>
+                            {kategori.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
+                        </Pilih>
+                    )}
+                </Kolom>
+                <Kolom label="Masa berlaku">
+                    {(id) => (
+                        <Pilih id={id} name="masa" defaultValue="">
+                            <option value="">Semua masa berlaku</option>
+                            {!admin && <option value="berlaku">Berlaku</option>}
+                            <option value="akan_berakhir">Akan berakhir</option>
+                            <option value="berakhir">Berakhir</option>
+                        </Pilih>
+                    )}
+                </Kolom>
+                {!admin && (
+                    <>
+                        <Kolom label="Tahun surat">
+                            {(id) => <Input id={id} name="tahun" type="number" inputMode="numeric" min={1990} max={new Date().getFullYear() + 1} placeholder="Semua tahun" />}
+                        </Kolom>
+                        <Kolom label="Sifat">
+                            {(id) => (
+                                <Pilih id={id} name="sifat" defaultValue="">
+                                    <option value="">Internal & eksternal</option>
+                                    <option value="internal">Internal</option>
+                                    <option value="eksternal">Eksternal</option>
+                                </Pilih>
+                            )}
+                        </Kolom>
+                    </>
+                )}
+                <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+                    <div className="flex flex-wrap gap-1.5">
+                        {kategori.slice(0, 6).map((k) => (
+                            <button key={k.id} type="button" onClick={() => buka({ kategori: String(k.id) })} className="h-8 cursor-pointer rounded-full bg-surface px-3 text-xs font-medium text-muted ring-1 ring-line transition-colors hover:text-ink active:scale-[0.97]">
+                                {k.nama}
+                            </button>
+                        ))}
+                    </div>
+                    <Tombol type="submit"><Search /> Cari</Tombol>
+                </div>
+            </form>
+        </Panel>
     );
 }

@@ -1,14 +1,27 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { CircleCheck, Inbox, Undo2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { TabelDokumen } from '@/components/tabel';
-import { Kosong, Panel, Tombol } from '@/components/ui';
+import { kelasInput, Kosong, Panel, Tombol } from '@/components/ui';
 import { Kepala } from '@/layouts/internal';
 import { cx, useShared, waktuLalu } from '@/lib';
 import type { Dokumen } from '@/types';
 
 type Riwayat = { id: number; aksi: 'setujui' | 'tolak'; catatan: string | null; waktu: string; dokumen: Dokumen };
 
-export default function Approval({ menunggu, riwayat, tab }: { menunggu: Dokumen[]; riwayat: Riwayat[]; tab: 'antrean' | 'riwayat' }) {
+export default function Approval({ menunggu, riwayat, tab, tanggal }: { menunggu: Dokumen[]; riwayat: Riwayat[]; tab: 'antrean' | 'riwayat'; tanggal: { dari?: string; sampai?: string } }) {
+    const saring = (baru: Record<string, string>) =>
+        router.get('/approval', Object.fromEntries(Object.entries({ ...tanggal, ...baru, riwayat: tab === 'riwayat' ? '1' : '' }).filter(([, v]) => v)), { preserveState: true, preserveScroll: true, replace: true });
+    // Mengetik tanggal memicu perubahan di tiap angka (tahun 0002, 0020, ...): tunggu sampai selesai mengetik.
+    const [isian, setIsian] = useState(tanggal);
+    const tunda = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(tunda.current), [tab]);
+    const ubah = (baru: { dari?: string; sampai?: string }, jeda = 500) => {
+        const nilai = { ...isian, ...baru };
+        setIsian(nilai);
+        clearTimeout(tunda.current);
+        tunda.current = setTimeout(() => saring(nilai), jeda);
+    };
     const gm = useShared().auth!.user.peran === 'gm';
     const kelasTab = (aktif: boolean) => cx('h-9 rounded-full px-4 text-sm leading-9 font-medium transition-colors', aktif ? 'bg-primary text-on-primary' : 'bg-bg text-muted ring-1 ring-line hover:text-ink');
 
@@ -16,15 +29,22 @@ export default function Approval({ menunggu, riwayat, tab }: { menunggu: Dokumen
         <>
             <Kepala
                 judul="Approval"
-                keterangan={gm ? 'Approval final: setujui dan tentukan apakah dokumen internal atau eksternal.' : 'Pengajuan dari divisi Anda yang menunggu approval tahap 1.'}
+                keterangan={gm ? 'Approval final: setujui dan tentukan apakah dokumen internal atau eksternal.' : 'Pengajuan dari departemen Anda yang menunggu approval tahap 1.'}
             />
-            <div className="mb-4 flex gap-1" role="tablist">
-                <Link href="/approval" role="tab" aria-selected={tab === 'antrean'} className={kelasTab(tab === 'antrean')} preserveState>
-                    Menunggu ({menunggu.length})
-                </Link>
-                <Link href="/approval?riwayat=1" role="tab" aria-selected={tab === 'riwayat'} className={kelasTab(tab === 'riwayat')} preserveState>
-                    Riwayat keputusan
-                </Link>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex gap-1" role="tablist">
+                    <Link href="/approval" data={tanggal} role="tab" aria-selected={tab === 'antrean'} className={kelasTab(tab === 'antrean')} preserveState>
+                        Menunggu ({menunggu.length})
+                    </Link>
+                    <Link href="/approval" data={{ ...tanggal, riwayat: 1 }} role="tab" aria-selected={tab === 'riwayat'} className={kelasTab(tab === 'riwayat')} preserveState>
+                        Riwayat keputusan
+                    </Link>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                    <label className="flex items-center gap-2">Dari <span className="w-40"><input type="date" value={isian.dari ?? ''} max={isian.sampai} onChange={(e) => ubah({ dari: e.target.value })} className={cx(kelasInput, 'h-9')} /></span></label>
+                    <label className="flex items-center gap-2">sampai <span className="w-40"><input type="date" value={isian.sampai ?? ''} min={isian.dari} onChange={(e) => ubah({ sampai: e.target.value })} className={cx(kelasInput, 'h-9')} /></span></label>
+                    {(isian.dari || isian.sampai) && <button type="button" onClick={() => ubah({ dari: '', sampai: '' }, 0)} className="cursor-pointer font-medium text-link hover:underline">Hapus</button>}
+                </div>
             </div>
 
             {tab === 'antrean' ? (
@@ -37,7 +57,7 @@ export default function Approval({ menunggu, riwayat, tab }: { menunggu: Dokumen
                         />
                     ) : (
                         <div className="p-5">
-                            <Kosong ikon={<Inbox />} judul="Tidak ada yang menunggu">Semua pengajuan sudah Anda putuskan. Pengajuan baru akan muncul di sini dan di notifikasi.</Kosong>
+                            <Kosong ikon={<Inbox />} judul={tanggal.dari || tanggal.sampai ? 'Tidak ada pengajuan pada rentang tanggal ini' : 'Tidak ada yang menunggu'}>Semua pengajuan sudah Anda putuskan. Pengajuan baru akan muncul di sini dan di notifikasi.</Kosong>
                         </div>
                     )}
                 </Panel>

@@ -15,7 +15,7 @@ use ZipArchive;
 class Cadangan
 {
     /** Urutan mengikuti foreign key: induk dulu. */
-    private const TABEL = ['divisions', 'categories', 'users', 'documents', 'document_logs', 'activity_logs', 'notifications'];
+    private const TABEL = ['divisions', 'categories', 'users', 'documents', 'document_logs', 'activity_logs', 'notifications', 'pengaturan'];
 
     private const SIMPAN = 14;
 
@@ -88,7 +88,7 @@ class Cadangan
         }
 
         $data = json_decode((string) $zip->getFromName('data.json'), true);
-        if (! is_array($data) || array_diff(self::TABEL, array_keys($data))) {
+        if (! is_array($data) || array_diff(self::TABEL, [...array_keys($data), 'pengaturan'])) {
             $zip->close();
             throw new RuntimeException('Cadangan tidak lengkap: data.json tidak ditemukan atau rusak.');
         }
@@ -98,7 +98,7 @@ class Cadangan
                 DB::table($t)->delete();
             }
             foreach (self::TABEL as $t) {
-                foreach (array_chunk($data[$t], 500) as $baris) {
+                foreach (array_chunk($data[$t] ?? [], 500) as $baris) {
                     DB::table($t)->insert($baris);
                 }
                 $this->setelUrutanId($t);

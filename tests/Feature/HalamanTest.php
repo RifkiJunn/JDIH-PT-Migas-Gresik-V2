@@ -35,6 +35,7 @@ class HalamanTest extends TestCase
             $this->get($url)->assertOk();
         }
         $this->get("/dokumen/{$publik->id}/berkas")->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->get('/dokumen/undefined')->assertNotFound();
         $this->get('/dashboard')->assertRedirect('/login');
     }
 
@@ -45,7 +46,7 @@ class HalamanTest extends TestCase
             'karyawan.legal@ptgm.test' => ['/dashboard', '/pengajuan', '/pengajuan?status=perlu_tindakan', '/pengajuan/baru', '/eksisting', '/arsip', '/akan-berakhir', '/akun', "/arsip/{$dok->id}"],
             'manajer.legal@ptgm.test' => ['/dashboard', '/approval', '/approval?riwayat=1', '/arsip', '/akan-berakhir?masa=semua', "/arsip/{$dok->id}"],
             'gm@ptgm.test' => ['/dashboard', '/approval', '/arsip?sifat=internal&divisi=1', '/akan-berakhir'],
-            'admin@ptgm.test' => ['/dashboard', '/admin/akun', '/admin/master', '/admin/cadangan', '/admin/log', '/akan-berakhir'],
+            'admin@ptgm.test' => ['/dashboard', '/admin/akun', '/admin/master', '/admin/cadangan', '/admin/log', '/admin/tentang', '/akan-berakhir'],
         ];
 
         foreach ($halaman as $email => $daftar) {

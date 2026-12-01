@@ -26,7 +26,7 @@ class MasterController extends Controller
         $model = $this->model($jenis);
         $model::create($request->validate(['nama' => ['required', 'string', 'max:100', Rule::unique($model->getTable())]]));
 
-        return back()->with('sukses', ucfirst($jenis).' ditambahkan.');
+        return back()->with('sukses', ($jenis === 'divisi' ? 'Departemen' : 'Kategori').' ditambahkan.');
     }
 
     public function update(Request $request, string $jenis, int $id)
@@ -34,19 +34,19 @@ class MasterController extends Controller
         $baris = $this->model($jenis)::findOrFail($id);
         $baris->update($request->validate(['nama' => ['required', 'string', 'max:100', Rule::unique($baris->getTable())->ignore($baris)]]));
 
-        return back()->with('sukses', ucfirst($jenis).' diperbarui.');
+        return back()->with('sukses', ($jenis === 'divisi' ? 'Departemen' : 'Kategori').' diperbarui.');
     }
 
     public function destroy(string $jenis, int $id)
     {
         $baris = $this->model($jenis)::findOrFail($id);
         if ($baris->documents()->exists() || ($baris instanceof Division && $baris->users()->exists())) {
-            return back()->with('error', ucfirst($jenis)." \"{$baris->nama}\" masih dipakai, jadi tidak bisa dihapus.");
+            return back()->with('error', ($jenis === 'divisi' ? 'Departemen' : 'Kategori')." \"{$baris->nama}\" masih dipakai, jadi tidak bisa dihapus.");
         }
 
         $baris->delete();
 
-        return back()->with('sukses', ucfirst($jenis).' dihapus.');
+        return back()->with('sukses', ($jenis === 'divisi' ? 'Departemen' : 'Kategori').' dihapus.');
     }
 
     private function model(string $jenis): Model

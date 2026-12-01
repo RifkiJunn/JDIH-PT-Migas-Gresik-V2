@@ -71,7 +71,7 @@ class Document extends Model
         ];
     }
 
-    const ATURAN_BERKAS = ['file', 'mimes:pdf', 'max:51200'];
+    const ATURAN_BERKAS = ['file', 'mimes:pdf', 'max:204800'];
 
     /** Padanan query DocumentPolicy::view. */
     #[Scope]
@@ -96,6 +96,15 @@ class Document extends Model
                 Peran::Admin => $q->orWhere('status', Status::Selesai),
             };
         });
+    }
+
+    /** Kolom dan relasi yang dibutuhkan ringkas() dan ekspor; abstrak yang panjang tidak ikut dimuat. */
+    #[Scope]
+    protected function untukDaftar(Builder $query): void
+    {
+        $query->select(['id', 'judul', 'nomor', 'category_id', 'division_id', 'submitted_by', 'sifat', 'status', 'sumber',
+            'tanggal_surat', 'tanggal_berlaku', 'tanggal_berakhir', 'selesai_pada', 'updated_at'])
+            ->with('category:id,nama', 'division:id,nama', 'pengaju:id,name');
     }
 
     /** Antrean approval $user: dokumen yang lolos DocumentPolicy::decide. */

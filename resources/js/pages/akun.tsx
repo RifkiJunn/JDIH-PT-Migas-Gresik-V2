@@ -14,14 +14,14 @@ export default function Akun() {
             <div className="grid max-w-3xl gap-6">
                 <Panel judul="Data akun">
                     <dl className="grid gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-[140px_1fr]">
-                        {([['Nama', user.name], ['Email', user.email], ['Peran', user.peran_label], ['Divisi', user.divisi ?? '–']] as const).map(([k, v]) => (
+                        {([['Nama', user.name], ['Email', user.email], ['Peran', user.peran_label], ['Departemen', user.divisi ?? '–']] as const).map(([k, v]) => (
                             <div key={k} className="contents">
                                 <dt className="text-muted">{k}</dt>
                                 <dd className="font-medium">{v}</dd>
                             </div>
                         ))}
                     </dl>
-                    <p className="border-t border-line px-5 py-3 text-xs text-muted">Perubahan nama, email, peran, atau divisi dilakukan oleh Admin.</p>
+                    <p className="border-t border-line px-5 py-3 text-xs text-muted">Perubahan nama, email, peran, atau departemen dilakukan oleh Admin.</p>
                 </Panel>
 
                 <Panel judul={<span id="password" className="scroll-mt-24">Ganti password</span>}>
