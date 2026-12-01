@@ -13,7 +13,7 @@ export default function Detail({ dokumen: d, terkait }: { dokumen: Dokumen & { d
         ['Tanggal penetapan', tanggal(d.tanggal_surat)],
         ['Mulai berlaku', tanggal(d.tanggal_berlaku)],
         ['Berakhir', d.tanggal_berakhir ? tanggal(d.tanggal_berakhir) : 'Tidak ditentukan'],
-        ['Divisi penerbit', d.divisi],
+        ['Departemen penerbit', d.divisi],
     ];
 
     return (

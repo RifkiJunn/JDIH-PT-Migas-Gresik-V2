@@ -86,7 +86,7 @@ class PenggunaController extends Controller
             'division_id' => $butuhDivisi ? ['required', 'integer', 'exists:divisions,id'] : ['nullable'],
             'input_eksisting' => ['boolean'],
             ...$tambahan,
-        ], ['division_id.required' => 'Karyawan dan Manajer wajib punya divisi.'], ['name' => 'nama', 'division_id' => 'divisi']);
+        ], ['division_id.required' => 'Karyawan dan Manajer wajib punya departemen.'], ['name' => 'nama', 'division_id' => 'departemen']);
 
         // GM dan Admin tidak punya divisi; Modul II hanya untuk Karyawan.
         $data['division_id'] = $butuhDivisi ? $data['division_id'] : null;

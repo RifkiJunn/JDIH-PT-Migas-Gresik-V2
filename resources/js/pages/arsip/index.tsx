@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { Archive, CalendarCheck } from 'lucide-react';
+import { Archive, CalendarCheck, FileSpreadsheet } from 'lucide-react';
 import { BarFilter, TabelDokumen } from '@/components/tabel';
-import { Kosong, Panel, Penomoran, Pilih } from '@/components/ui';
+import { Kosong, Panel, Penomoran, Pilih, Tombol } from '@/components/ui';
 import { Kepala } from '@/layouts/internal';
 import { cx } from '@/lib';
 import type { Dokumen, Halaman, Opsi } from '@/types';
@@ -26,6 +26,12 @@ export default function Arsip({ halaman, dokumen, filter, kategori, divisi }: Pr
             <Kepala
                 judul={arsip ? 'Arsip Dokumen' : 'Akan Berakhir'}
                 keterangan={arsip ? 'Dokumen selesai yang dapat diakses akun Anda, internal maupun eksternal.' : 'Pantau masa berlaku dokumen agar tidak terlambat diperpanjang.'}
+                aksi={
+                    // Unduhan biasa, bukan kunjungan Inertia. Isinya mengikuti filter yang sedang aktif.
+                    <Tombol varian="secondary" onClick={() => location.assign(`/arsip/ekspor?${new URLSearchParams(filter)}`)} disabled={!dokumen.total}>
+                        <FileSpreadsheet /> Ekspor Excel
+                    </Tombol>
+                }
             />
             {!arsip && (
                 <div className="mb-4 flex gap-1 overflow-x-auto" role="tablist" aria-label="Masa berlaku">
@@ -54,8 +60,8 @@ export default function Arsip({ halaman, dokumen, filter, kategori, divisi }: Pr
                                 {kategori.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
                             </Pilih>
                             {divisi.length > 0 && (
-                                <Pilih aria-label="Divisi" className="w-auto min-w-40 flex-none" value={filter.divisi ?? ''} onChange={(e) => ubah('divisi', e.target.value)}>
-                                    <option value="">Semua divisi</option>
+                                <Pilih aria-label="Departemen" className="w-auto min-w-40 flex-none" value={filter.divisi ?? ''} onChange={(e) => ubah('divisi', e.target.value)}>
+                                    <option value="">Semua departemen</option>
                                     {divisi.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
                                 </Pilih>
                             )}

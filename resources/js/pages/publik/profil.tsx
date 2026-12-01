@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, Mail, MapPin, Phone, Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { INSTANSI } from '@/lib';
+import type { IsiTentang } from '@/pages/admin/tentang';
 import type { Opsi } from '@/types';
 
 const BAGIAN = [
@@ -12,55 +13,47 @@ const BAGIAN = [
     ['privasi', 'Privasi'],
 ] as const;
 
-const FAQ = [
-    ['Dokumen apa saja yang ada di JDIH PTGM?', 'Dokumen legal perusahaan yang sudah disetujui General Manager untuk dibuka ke publik, seperti surat keputusan, kontrak, MOU/PKS, dan berita acara.'],
-    ['Apakah saya perlu mendaftar untuk mengunduh?', 'Tidak. Semua dokumen di portal ini bisa dicari, dibaca, dan diunduh tanpa akun.'],
-    ['Apa arti status Berlaku, Akan berakhir, dan Berakhir?', 'Status mengikuti tanggal berakhir dokumen. "Akan berakhir" berarti masa berlakunya habis dalam 30 hari ke depan.'],
-    ['Dokumen yang saya cari tidak ada.', 'Tidak semua dokumen perusahaan bersifat publik. Untuk permintaan informasi, hubungi kami lewat kontak di halaman ini.'],
-];
+/** Teks dari Admin: paragraf dipisah baris kosong. */
+const paragraf = (teks: string) => teks.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
-export default function Profil({ kategori }: { kategori: Opsi[] }) {
+export default function Profil({ kategori, isi }: { kategori: Opsi[]; isi: IsiTentang }) {
+    const dasarHukum = isi.dasar_hukum.split('\n').map((b) => b.trim()).filter(Boolean);
     return (
         <>
             <Head title="Tentang" />
             <div className="border-b border-line bg-surface">
                 <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
                     <h1 className="text-2xl font-bold sm:text-3xl">Tentang Kami</h1>
-                    <p className="mt-3 text-lg leading-relaxed text-muted">
-                        Jaringan Dokumentasi dan Informasi Hukum {INSTANSI.nama}: satu tempat untuk menemukan dokumen hukum perusahaan yang terbuka untuk masyarakat.
-                    </p>
+                    <p className="mt-3 text-lg leading-relaxed text-muted">{isi.pengantar}</p>
                 </div>
             </div>
 
-            <NavBagian />
+            <NavBagian bagian={BAGIAN.filter(([id]) => (id !== 'faq' || isi.faq.length) && (id !== 'dasar-hukum' || dasarHukum.length))} />
 
             <div className="mx-auto grid max-w-3xl gap-12 px-4 py-10 sm:px-6">
                 <Bagian id="tentang" judul="Apa itu JDIH PTGM">
-                    <p>
-                        JDIH PTGM mengelola dokumen legal {INSTANSI.nama} secara digital dan terpusat. Setiap dokumen melewati persetujuan Manajer dan General Manager
-                        sebelum diterbitkan. Dokumen yang ditetapkan bersifat eksternal tampil di portal ini; dokumen internal hanya dapat diakses divisi pemiliknya.
-                    </p>
+                    {paragraf(isi.tentang).map((p) => <p key={p}>{p}</p>)}
                     <p>Koleksi saat ini mencakup {kategori.map((k) => k.nama).join(', ')}.</p>
                 </Bagian>
 
-                <Bagian id="dasar-hukum" judul="Dasar hukum">
-                    <ul className="list-disc space-y-2 pl-5">
-                        <li>Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik.</li>
-                        <li>Peraturan Presiden Nomor 33 Tahun 2012 tentang Jaringan Dokumentasi dan Informasi Hukum Nasional.</li>
-                    </ul>
-                </Bagian>
+                {dasarHukum.length > 0 && (
+                    <Bagian id="dasar-hukum" judul="Dasar hukum">
+                        <ul className="list-disc space-y-2 pl-5">{dasarHukum.map((b) => <li key={b}>{b}</li>)}</ul>
+                    </Bagian>
+                )}
 
                 <Bagian id="kontak" judul="Kontak">
                     <ul className="grid gap-3">
-                        <Kontak ikon={<MapPin />} label="Alamat">{INSTANSI.alamat}</Kontak>
-                        <Kontak ikon={<Mail />} label="Email">{INSTANSI.email ?? 'Segera diumumkan'}</Kontak>
-                        <Kontak ikon={<Phone />} label="Telepon">{INSTANSI.telepon ?? 'Segera diumumkan'}</Kontak>
+                        <Kontak ikon={<MapPin />} label="Alamat">{isi.alamat}</Kontak>
+                        <Kontak ikon={<Mail />} label="Email">{isi.email || 'Segera diumumkan'}</Kontak>
+                        <Kontak ikon={<Phone />} label="Telepon">{isi.telepon || 'Segera diumumkan'}</Kontak>
                     </ul>
                 </Bagian>
 
+                {isi.faq.length > 0 && (
                 <Bagian id="faq" judul="Pertanyaan yang sering diajukan">
                     <div className="divide-y divide-line rounded-xl border border-line">
-                        {FAQ.map(([t, j]) => (
+                        {isi.faq.map(({ tanya: t, jawab: j }) => (
                             <details key={t} className="group px-5 py-4">
                                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">
                                     {t}
@@ -71,12 +64,10 @@ export default function Profil({ kategori }: { kategori: Opsi[] }) {
                         ))}
                     </div>
                 </Bagian>
+                )}
 
                 <Bagian id="privasi" judul="Kebijakan privasi">
-                    <p>
-                        Portal publik tidak meminta data pribadi dan tidak memakai pelacak pihak ketiga. Peramban hanya menyimpan pilihan tema terang/gelap Anda.
-                        Jumlah dilihat dicatat tanpa identitas pengunjung.
-                    </p>
+                    {paragraf(isi.privasi).map((p) => <p key={p}>{p}</p>)}
                 </Bagian>
 
                 <Link href="/kredit" className="group flex items-center justify-between gap-4 rounded-xl border border-line p-5 transition-colors hover:border-primary/40 hover:bg-surface">
@@ -92,8 +83,8 @@ export default function Profil({ kategori }: { kategori: Opsi[] }) {
 }
 
 /** Navigasi antarbagian: menempel di bawah header, penanda aktif bergeser mengikuti bagian yang sedang dibaca. */
-function NavBagian() {
-    const [aktif, setAktif] = useState<string>(BAGIAN[0][0]);
+function NavBagian({ bagian }: { bagian: readonly (typeof BAGIAN)[number][] }) {
+    const [aktif, setAktif] = useState<string>(bagian[0][0]);
     const [penanda, setPenanda] = useState<{ x: number; w: number } | null>(null);
     const nav = useRef<HTMLElement>(null);
 
@@ -102,9 +93,9 @@ function NavBagian() {
             (entri) => entri.forEach((e) => e.isIntersecting && setAktif(e.target.id)),
             { rootMargin: '-35% 0px -60% 0px' },
         );
-        BAGIAN.forEach(([id]) => { const el = document.getElementById(id); if (el) amati.observe(el); });
+        bagian.forEach(([id]) => { const el = document.getElementById(id); if (el) amati.observe(el); });
         // Bagian terakhir terlalu pendek untuk melewati garis pengamat: aktifkan saat halaman mentok bawah.
-        const mentok = () => innerHeight + scrollY >= document.body.scrollHeight - 4 && setAktif(BAGIAN.at(-1)![0]);
+        const mentok = () => innerHeight + scrollY >= document.body.scrollHeight - 4 && setAktif(bagian.at(-1)![0]);
         addEventListener('scroll', mentok, { passive: true });
         return () => { amati.disconnect(); removeEventListener('scroll', mentok); };
     }, []);
@@ -132,7 +123,7 @@ function NavBagian() {
                         style={{ width: penanda.w, transform: `translateX(${penanda.x}px)` }}
                     />
                 )}
-                {BAGIAN.map(([id, label]) => (
+                {bagian.map(([id, label]) => (
                     <a
                         key={id}
                         data-id={id}

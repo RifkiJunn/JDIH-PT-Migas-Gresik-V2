@@ -53,7 +53,7 @@ export default function DetailInternal({ dokumen: d, riwayat, boleh, kategori }:
                 {d.status === 'selesai' && <LencanaMasa masa={d.masa} />}
                 <span className="inline-flex items-center gap-1.5 text-sm text-muted">
                     {d.sifat === 'internal' ? <Lock className="size-4" /> : <Globe className="size-4" />}
-                    {d.sifat === 'internal' ? 'Internal divisi' : d.status === 'selesai' ? 'Tampil di portal publik' : 'Usulan: eksternal'}
+                    {d.sifat === 'internal' ? 'Internal departemen' : d.status === 'selesai' ? 'Tampil di portal publik' : 'Usulan: eksternal'}
                 </span>
                 {d.status === 'selesai' && d.sifat === 'eksternal' && (
                     <a href={`/dokumen/${d.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-link hover:underline">Lihat di portal <ExternalLink className="size-3.5" /></a>
@@ -82,7 +82,7 @@ export default function DetailInternal({ dokumen: d, riwayat, boleh, kategori }:
                                 ['Tanggal surat', tanggal(d.tanggal_surat)],
                                 ['Berlaku', tanggal(d.tanggal_berlaku)],
                                 ['Berakhir', d.tanggal_berakhir ? tanggal(d.tanggal_berakhir) : 'Tidak ditentukan'],
-                                ['Divisi', d.divisi],
+                                ['Departemen', d.divisi],
                                 ['Pengaju', d.pengaju],
                                 ['Sumber', d.sumber === 'eksisting' ? 'Dokumen eksisting (Modul II)' : 'Pengajuan baru (Modul I)'],
                                 ...(d.berkas_ukuran ? [['Ukuran berkas', ukuran(d.berkas_ukuran)]] : []),
@@ -136,7 +136,7 @@ export default function DetailInternal({ dokumen: d, riwayat, boleh, kategori }:
                                 ['Tanggal surat', tanggal(d.tanggal_surat)],
                                 ['Berlaku', tanggal(d.tanggal_berlaku)],
                                 ['Berakhir', d.tanggal_berakhir ? tanggal(d.tanggal_berakhir) : 'Tidak ditentukan'],
-                                ['Divisi', d.divisi],
+                                ['Departemen', d.divisi],
                                 ['Pengaju', d.pengaju],
                                 ['Sumber', d.sumber === 'eksisting' ? 'Dokumen eksisting (Modul II)' : 'Pengajuan baru (Modul I)'],
                                 ...(d.berkas_ukuran ? [['Ukuran berkas', ukuran(d.berkas_ukuran)]] : []),

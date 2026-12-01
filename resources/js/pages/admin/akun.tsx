@@ -15,7 +15,7 @@ export default function KelolaAkun({ akun, divisi, filter }: { akun: Halaman<Aku
 
     return (
         <>
-            <Kepala judul="Kelola Akun" keterangan="Akun internal, peran, divisi, dan penunjukan input dokumen eksisting." aksi={<Tombol onClick={() => setEdit('baru')}><UserPlus /> Tambah akun</Tombol>} />
+            <Kepala judul="Kelola Akun" keterangan="Akun internal, peran, departemen, dan penunjukan input dokumen eksisting." aksi={<Tombol onClick={() => setEdit('baru')}><UserPlus /> Tambah akun</Tombol>} />
             <Panel>
                 <BarFilter url="/admin/akun" filter={filter} />
                 {akun.data.length ? (
@@ -25,7 +25,7 @@ export default function KelolaAkun({ akun, divisi, filter }: { akun: Halaman<Aku
                                 <tr>
                                     <th className="px-4 py-3">Nama</th>
                                     <th className="px-4 py-3">Peran</th>
-                                    <th className="hidden px-4 py-3 md:table-cell">Divisi</th>
+                                    <th className="hidden px-4 py-3 md:table-cell">Departemen</th>
                                     <th className="px-4 py-3">Status</th>
                                     <th className="px-4 py-3"><span className="sr-only">Aksi</span></th>
                                 </tr>
@@ -101,10 +101,10 @@ function FormAkun({ akun, divisi, selesai }: { akun: Akun | null; divisi: Opsi[]
                         </Pilih>
                     )}
                 </Kolom>
-                <Kolom label="Divisi" galat={form.errors.division_id} wajib={butuhDivisi} petunjuk={butuhDivisi ? undefined : 'GM dan Admin tidak berdivisi.'}>
+                <Kolom label="Departemen" galat={form.errors.division_id} wajib={butuhDivisi} petunjuk={butuhDivisi ? undefined : 'GM dan Admin tanpa departemen.'}>
                     {(id, a) => (
                         <Pilih id={id} {...a} disabled={!butuhDivisi} value={butuhDivisi ? form.data.division_id : ''} onChange={(e) => form.setData('division_id', e.target.value)}>
-                            <option value="">Pilih divisi…</option>
+                            <option value="">Pilih departemen…</option>
                             {divisi.map((d) => <option key={d.id} value={d.id}>{d.nama}</option>)}
                         </Pilih>
                     )}

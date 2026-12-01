@@ -18,15 +18,21 @@ class ApprovalController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
+        $tgl = $request->validate(['dari' => ['nullable', 'date'], 'sampai' => ['nullable', 'date', 'after_or_equal:dari']]);
+        // Antrean disaring menurut tanggal masuk (diperbarui), riwayat menurut tanggal keputusan.
+        $rentang = fn ($q, string $kolom) => $q
+            ->when($tgl['dari'] ?? null, fn ($q, $d) => $q->whereDate($kolom, '>=', $d))
+            ->when($tgl['sampai'] ?? null, fn ($q, $d) => $q->whereDate($kolom, '<=', $d));
 
         return Inertia::render('approval/index', [
-            'menunggu' => Document::antrean($user)->with('category', 'division', 'pengaju')->oldest('updated_at')->get()->map->ringkas(),
-            'riwayat' => DocumentLog::with('document.category', 'document.division', 'document.pengaju')
+            'menunggu' => $rentang(Document::antrean($user), 'updated_at')->untukDaftar()->oldest('updated_at')->get()->map->ringkas(),
+            'riwayat' => $rentang(DocumentLog::with('document.category', 'document.division', 'document.pengaju'), 'created_at')
                 ->where('user_id', $user->id)->whereIn('aksi', ['setujui', 'tolak'])
-                ->latest('id')->limit(20)->get()
+                ->latest('id')->limit(50)->get()
                 ->map(fn (DocumentLog $l) => ['id' => $l->id, 'aksi' => $l->aksi, 'catatan' => $l->catatan,
                     'waktu' => $l->created_at->toIso8601String(), 'dokumen' => $l->document->ringkas()]),
             'tab' => $request->boolean('riwayat') ? 'riwayat' : 'antrean',
+            'tanggal' => array_filter($tgl),
         ]);
     }
 

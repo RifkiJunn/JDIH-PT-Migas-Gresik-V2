@@ -28,7 +28,7 @@ class PengajuanController extends Controller
             ->when($status === 'menunggu_manajer', fn ($q) => $q->whereIn('status', [Status::MenungguManajer, Status::MenungguGm]))
             ->when(Status::tryFrom($status) && $status !== 'menunggu_manajer', fn ($q) => $q->where('status', $status))
             ->saring($request->only('q'))
-            ->with('category', 'division', 'pengaju')
+            ->untukDaftar()
             ->latest('updated_at')
             ->paginate(15)->withQueryString()
             ->through(fn (Document $d) => $d->ringkas());
@@ -134,7 +134,7 @@ class PengajuanController extends Controller
 
         return back()->with('sukses', $document->sifat === Sifat::Eksternal
             ? 'Dokumen selesai dan sudah tampil di portal JDIH.'
-            : 'Dokumen selesai dan tersimpan di arsip divisi.');
+            : 'Dokumen selesai dan tersimpan di arsip departemen.');
     }
 
     /** Berkas yang baru diunggah dihapus lagi bila perpindahan status ditolak, supaya tidak ada berkas yatim. */

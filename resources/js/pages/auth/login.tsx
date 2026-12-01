@@ -27,8 +27,8 @@ export default function Login() {
 
             <main className="anim-muncul w-full max-w-sm rounded-2xl border border-line bg-bg p-7 shadow-float sm:p-8">
                 <div className="grid justify-items-center text-center">
-                    <img src="/images/logo.png" alt="" width={41} height={60} className="h-15 w-auto dark:hidden" />
-                    <img src="/images/logo-putih.png" alt="" width={41} height={60} className="hidden h-15 w-auto dark:block" />
+                    <img src="/images/logo.webp" alt="" width={41} height={60} className="h-15 w-auto dark:hidden" />
+                    <img src="/images/logo-putih.webp" alt="" width={41} height={60} className="hidden h-15 w-auto dark:block" />
                     <h1 className="mt-4 text-xl font-bold">Masuk ke JDIH PTGM</h1>
                     <p className="mt-1 text-sm text-muted">Ruang internal pengajuan dan arsip dokumen</p>
                 </div>

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\Peran;
 use App\Models\Category;
 use App\Models\Document;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +44,8 @@ class HandleInertiaRequests extends Middleware
                 ]),
             ] : null,
             'antrean' => fn () => $user?->berperan(Peran::Manajer, Peran::Gm) ? Document::antrean($user)->count() : 0,
+            // Alamat di footer publik ikut isi halaman Tentang.
+            'alamat' => fn () => $request->is('/', 'dokumen', 'dokumen/*', 'profil', 'kredit') ? Pengaturan::tentang()['alamat'] : null,
             // Menu "Dokumen Hukum" di navbar publik.
             'menuKategori' => fn () => $request->is('/', 'dokumen', 'dokumen/*', 'profil', 'kredit')
                 ? Category::orderBy('nama')->get(['id', 'nama'])

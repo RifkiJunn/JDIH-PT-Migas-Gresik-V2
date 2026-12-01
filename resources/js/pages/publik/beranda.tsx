@@ -30,7 +30,7 @@ export default function Beranda({ kategori, terbaru, terpopuler, tahun, statisti
 
             <section className="relative isolate overflow-hidden bg-[linear-gradient(125deg,var(--hero-from)_15%,var(--hero-to))] text-white">
                 {/* Lidah api dari logo sebagai tanda air: aset merek asli, bukan ilustrasi buatan. */}
-                <img src="/images/logo-putih.png" alt="" aria-hidden className="pointer-events-none absolute -top-10 -right-16 -z-10 h-[130%] w-auto opacity-[0.07] select-none sm:right-0 lg:right-16" />
+                <img src="/images/logo-putih.webp" alt="" aria-hidden className="pointer-events-none absolute -top-10 -right-16 -z-10 h-[130%] w-auto opacity-[0.07] select-none sm:right-0 lg:right-16" />
                 <div className="mx-auto max-w-6xl px-4 pt-14 pb-24 sm:px-6 sm:pt-20 sm:pb-28">
                     <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl sm:leading-[1.12]">
                         Dokumen hukum PT Gresik Migas, terbuka dan mudah dicari.

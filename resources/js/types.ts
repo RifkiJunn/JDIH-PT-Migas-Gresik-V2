@@ -51,5 +51,6 @@ export type Shared = {
     notifikasi: { belum: number; daftar: { id: string; pesan: string; waktu: string; dibaca: boolean }[] } | null;
     antrean: number;
     menuKategori: Opsi[];
+    alamat?: string | null;
     errors: Record<string, string>;
 };

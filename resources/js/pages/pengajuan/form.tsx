@@ -56,7 +56,7 @@ export default function FormPengajuan({ dokumen, kategori, catatan }: { dokumen:
 
     return (
         <>
-            <Kepala judul={ubah ? 'Perbaiki Pengajuan' : 'Ajukan Dokumen'} jejak={[['Pengajuan Saya', '/pengajuan']]} keterangan="Draf diajukan ke Manajer divisi Anda, lalu ke GM. TTD basah dilakukan setelah GM menyetujui." />
+            <Kepala judul={ubah ? 'Perbaiki Pengajuan' : 'Ajukan Dokumen'} jejak={[['Pengajuan Saya', '/pengajuan']]} keterangan="Draf diajukan ke Manajer departemen Anda, lalu ke GM. TTD basah dilakukan setelah GM menyetujui." />
 
             {catatan && (
                 <div className="mb-5 flex gap-3 rounded-xl border border-danger/30 bg-danger/5 p-4">
@@ -98,7 +98,7 @@ export default function FormPengajuan({ dokumen, kategori, catatan }: { dokumen:
                             onPilih={(f) => form.setData('berkas', f)}
                             galat={form.errors.berkas}
                             label={ubah ? 'Ganti draf (opsional)' : 'Draf dokumen'}
-                            petunjuk={ubah ? 'Biarkan kosong untuk memakai draf sebelumnya. PDF, maks. 50 MB.' : 'Draf belum ber-TTD. PDF, maksimal 50 MB.'}
+                            petunjuk={ubah ? 'Biarkan kosong untuk memakai draf sebelumnya. PDF, maks. 200 MB.' : 'Draf belum ber-TTD. PDF, maksimal 200 MB.'}
                         />
                     )}
                     {langkah === 1 && (
@@ -138,7 +138,7 @@ export default function FormPengajuan({ dokumen, kategori, catatan }: { dokumen:
                                     ['Nomor', form.data.nomor || '–'],
                                     ['Tanggal surat', tanggal(form.data.tanggal_surat)],
                                     ['Masa berlaku', `${tanggal(form.data.tanggal_berlaku)} s.d. ${form.data.tanggal_berakhir ? tanggal(form.data.tanggal_berakhir) : 'tidak ditentukan'}`],
-                                    ['Usulan sifat', form.data.sifat === 'eksternal' ? 'Eksternal (portal publik)' : 'Internal (divisi)'],
+                                    ['Usulan sifat', form.data.sifat === 'eksternal' ? 'Eksternal (portal publik)' : 'Internal (departemen)'],
                                 ] as const).map(([k, v]) => (
                                     <div key={k} className="contents">
                                         <dt className="text-muted">{k}</dt>

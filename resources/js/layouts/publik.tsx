@@ -15,7 +15,7 @@ const MENU = [
 /** Kerangka portal publik. Sengaja tanpa tombol login (BRD 7): pegawai masuk lewat /login. */
 export default function PublicLayout({ children }: { children: ReactNode }) {
     const { url } = usePage();
-    const { menuKategori } = useShared();
+    const { menuKategori, alamat } = useShared();
     const [laci, setLaci] = useState(false);
     const aktif = (href: string) => (href === '/' ? url === '/' : url.startsWith(href.split('#')[0]) && !href.includes('#'));
 
@@ -96,7 +96,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         <p className="max-w-xs text-sm leading-relaxed">
                             Jaringan Dokumentasi dan Informasi Hukum {INSTANSI.nama}. Pusat dokumen legal perusahaan yang terbuka untuk publik.
                         </p>
-                        <p className="text-sm">{INSTANSI.alamat}</p>
+                        <p className="text-sm">{alamat ?? INSTANSI.alamat}</p>
                     </div>
                     <TautanFooter judul="Tautan cepat" tautan={[['Beranda', '/'], ['Dokumen Hukum', '/dokumen'], ['Tentang JDIH', '/profil'], ['Kontak', '/profil#kontak']]} />
                     <TautanFooter judul="Kategori" tautan={menuKategori.slice(0, 6).map((k) => [k.nama, `/dokumen?kategori=${k.id}`])} />

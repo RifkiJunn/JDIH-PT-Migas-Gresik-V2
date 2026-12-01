@@ -6,6 +6,7 @@ use App\Enums\Peran;
 use App\Enums\Sifat;
 use App\Enums\Status;
 use App\Models\ActivityLog;
+use App\Models\Category;
 use App\Models\Document;
 use App\Models\DocumentLog;
 use App\Models\User;
@@ -29,19 +30,19 @@ class DashboardController extends Controller
                 $this->kartu('Pengajuan saya', $milik()->count(), 'Semua status', '/pengajuan', 'file-text'),
                 $this->kartu('Menunggu approval', $milik()->whereIn('status', [Status::MenungguManajer, Status::MenungguGm])->count(), 'Di Manajer atau GM', '/pengajuan?status=menunggu_manajer', 'hourglass'),
                 $this->kartu('Perlu tindakan', $n = $milik()->whereIn('status', [Status::Revisi, Status::MenungguTtd])->count(), 'Revisi atau upload scan TTD', '/pengajuan?status=perlu_tindakan', 'pen-line', $n > 0),
-                $this->kartu('Akan berakhir', $akanBerakhir, 'Dokumen divisi, 30 hari ke depan', '/akan-berakhir', 'calendar-clock', $akanBerakhir > 0),
+                $this->kartu('Akan berakhir', $akanBerakhir, 'Dokumen departemen, 30 hari ke depan', '/akan-berakhir', 'calendar-clock', $akanBerakhir > 0),
             ],
             Peran::Manajer => [
-                $this->kartu('Menunggu approval saya', $n = Document::antrean($user)->count(), 'Pengajuan divisi', '/approval', 'inbox', $n > 0),
+                $this->kartu('Menunggu approval saya', $n = Document::antrean($user)->count(), 'Pengajuan departemen', '/approval', 'inbox', $n > 0),
                 $this->kartu('Disetujui bulan ini', $keputusan('setujui'), now()->translatedFormat('F Y'), '/approval?riwayat=1', 'circle-check'),
                 $this->kartu('Ditolak bulan ini', $keputusan('tolak'), 'Dikembalikan untuk revisi', '/approval?riwayat=1', 'circle-x'),
-                $this->kartu('Akan berakhir', $akanBerakhir, 'Dokumen divisi, 30 hari ke depan', '/akan-berakhir', 'calendar-clock', $akanBerakhir > 0),
+                $this->kartu('Akan berakhir', $akanBerakhir, 'Dokumen departemen, 30 hari ke depan', '/akan-berakhir', 'calendar-clock', $akanBerakhir > 0),
             ],
             Peran::Gm => [
-                $this->kartu('Menunggu approval final', $n = Document::antrean($user)->count(), 'Semua divisi', '/approval', 'inbox', $n > 0),
+                $this->kartu('Menunggu approval final', $n = Document::antrean($user)->count(), 'Semua departemen', '/approval', 'inbox', $n > 0),
                 $this->kartu('Terbit ke publik', Document::where('status', Status::Selesai)->where('sifat', Sifat::Eksternal)->count(), 'Tampil di portal JDIH', '/arsip?sifat=eksternal', 'globe'),
-                $this->kartu('Diarsipkan internal', Document::where('status', Status::Selesai)->where('sifat', Sifat::Internal)->count(), 'Hanya divisi pemilik', '/arsip?sifat=internal', 'lock'),
-                $this->kartu('Akan berakhir', $akanBerakhir, 'Semua divisi, 30 hari ke depan', '/akan-berakhir', 'calendar-clock', $akanBerakhir > 0),
+                $this->kartu('Diarsipkan internal', Document::where('status', Status::Selesai)->where('sifat', Sifat::Internal)->count(), 'Hanya departemen pemilik', '/arsip?sifat=internal', 'lock'),
+                $this->kartu('Akan berakhir', $akanBerakhir, 'Semua departemen, 30 hari ke depan', '/akan-berakhir', 'calendar-clock', $akanBerakhir > 0),
             ],
             Peran::Admin => [
                 $this->kartu('Akun aktif', User::where('aktif', true)->count(), 'Dari '.User::count().' akun', '/admin/akun', 'users'),
@@ -65,7 +66,8 @@ class DashboardController extends Controller
         return Inertia::render('dashboard', [
             'kartu' => $kartu,
             'aktivitas' => $aktivitas,
-            'berakhir' => Document::arsipUntuk($user)->akanBerakhir()->with('category', 'division', 'pengaju')
+            'kategori' => Category::orderBy('nama')->get(['id', 'nama']),
+            'berakhir' => Document::arsipUntuk($user)->akanBerakhir()->untukDaftar()
                 ->orderBy('tanggal_berakhir')->limit(6)->get()->map->ringkas(),
         ]);
     }

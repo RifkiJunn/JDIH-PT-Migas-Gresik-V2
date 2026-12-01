@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CadanganController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MasterController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\TentangController;
 use App\Http\Controllers\AiController;
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\ApprovalController;
@@ -16,6 +17,9 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\PublikController;
 use Illuminate\Support\Facades\Route;
+
+// ID bukan angka langsung 404; tanpa ini PostgreSQL menolak query dan pengguna melihat error 500.
+Route::pattern('document', '[0-9]{1,18}');
 
 // Portal publik. Hak lihat tiap dokumen tetap diperiksa DocumentPolicy.
 Route::get('/', [PublikController::class, 'beranda']);
@@ -35,6 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'destroy']);
     Route::get('dashboard', DashboardController::class);
     Route::get('akan-berakhir', [ArsipController::class, 'akanBerakhir']);
+    Route::get('arsip/ekspor', [ArsipController::class, 'ekspor']);
     Route::get('arsip/{document}', [ArsipController::class, 'show']);
     Route::post('notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua']);
     Route::get('notifikasi/{id}', [NotifikasiController::class, 'buka']);
@@ -77,5 +82,7 @@ Route::middleware('auth')->group(function () {
         Route::get('cadangan/{nama}', [CadanganController::class, 'unduh'])->where('nama', 'jdih-[0-9-]+\.zip');
         Route::post('cadangan/pulihkan', [CadanganController::class, 'pulihkan']);
         Route::get('log', LogController::class);
+        Route::get('tentang', [TentangController::class, 'edit']);
+        Route::put('tentang', [TentangController::class, 'update']);
     });
 });
